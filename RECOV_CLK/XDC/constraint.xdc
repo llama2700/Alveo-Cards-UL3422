@@ -200,29 +200,27 @@ set_property IOSTANDARD     LVCMOS18         [get_ports clkgen_sda_r]          ;
 
 ################################################################################
 #
-#  GTF placement -- pblock + LOC for the recovered clock BUFG_GT
-#
-#  Vivado may place the BUFG_GT outside the GTF's clock region without an
-#  explicit pblock; if so the recovered-clock-to-pin path will fail to route.
-#  Resolve the GTF tile X/Y for the MAC GTF in Bank 130 from the Vivado
-#  device view (or the FPGA pinout reference) and fill in the constraints
-#  below.
+#  GTF placement -- pblocks + LOC for the recovered-clock BUFG_GT
 #
 ################################################################################
 
-# create_pblock pblock_bank_130
-# resize_pblock [get_pblocks pblock_bank_130] -add { CLOCKREGION_X<n>Y<m>:CLOCKREGION_X<n>Y<m> }
-# add_cells_to_pblock [get_pblocks pblock_bank_130] [get_cells gtf_top_0/u_gtfwizard_0_example_gtfmac_top/i_gtfmac/gen_blk_multi_ch[0].u_bufg_gt_gtf_recov_clk]
-# set_property LOC GTF_COMMON_X<a>Y<b>     [get_cells gtf_top_0/u_gtfwizard_0_example_gtfmac_top/i_gtfmac/u_gtf_common]
-# set_property LOC GTF_CHANNEL_X<a>Y<c0>   [get_cells gtf_top_0/u_gtfwizard_0_example_gtfmac_top/i_gtfmac/gen_blk_multi_ch[0].u_gtf_channel]
-# set_property LOC GTF_CHANNEL_X<a>Y<c1>   [get_cells gtf_top_0/u_gtfwizard_0_example_gtfmac_top/i_gtfmac/gen_blk_multi_ch[1].u_gtf_channel]
-# set_property LOC GTF_CHANNEL_X<a>Y<c2>   [get_cells gtf_top_0/u_gtfwizard_0_example_gtfmac_top/i_gtfmac/gen_blk_multi_ch[2].u_gtf_channel]
-# set_property LOC GTF_CHANNEL_X<a>Y<c3>   [get_cells gtf_top_0/u_gtfwizard_0_example_gtfmac_top/i_gtfmac/gen_blk_multi_ch[3].u_gtf_channel]
+# Bank 130 -- gtf_top_0 (MAC, recovered-clock source)
+create_pblock pblock_bank_130
+resize_pblock [get_pblocks pblock_bank_130] -add {CLOCKREGION_X0Y6:CLOCKREGION_X0Y6}
+add_cells_to_pblock [get_pblocks pblock_bank_130] [get_cells gtf_top_0/u_gtfwizard_0_example_gtfmac_top/i_gtfmac/IBUFDS_GTE4_INST]
+add_cells_to_pblock [get_pblocks pblock_bank_130] [get_cells gtf_top_0/u_gtfwizard_0_example_gtfmac_top/i_gtfmac/gen_blk_multi_ch[0].u_bufg_gt_gtf_recov_clk]
+set_property LOC GTF_COMMON_X0Y6   [get_cells gtf_top_0/u_gtfwizard_0_example_gtfmac_top/i_gtfmac/example_gtf_common_inst/gtf_common_inst]
+set_property LOC GTF_CHANNEL_X0Y24 [get_cells gtf_top_0/u_gtfwizard_0_example_gtfmac_top/i_gtfmac/gen_blk_multi_ch[0].u_gtf_wiz_ip_top/inst/gtf_channel_inst/gtf_channel_inst]
+set_property LOC GTF_CHANNEL_X0Y25 [get_cells gtf_top_0/u_gtfwizard_0_example_gtfmac_top/i_gtfmac/gen_blk_multi_ch[1].u_gtf_wiz_ip_top/inst/gtf_channel_inst/gtf_channel_inst]
+set_property LOC GTF_CHANNEL_X0Y26 [get_cells gtf_top_0/u_gtfwizard_0_example_gtfmac_top/i_gtfmac/gen_blk_multi_ch[2].u_gtf_wiz_ip_top/inst/gtf_channel_inst/gtf_channel_inst]
+set_property LOC GTF_CHANNEL_X0Y27 [get_cells gtf_top_0/u_gtfwizard_0_example_gtfmac_top/i_gtfmac/gen_blk_multi_ch[3].u_gtf_wiz_ip_top/inst/gtf_channel_inst/gtf_channel_inst]
 
-# create_pblock pblock_bank_127
-# resize_pblock [get_pblocks pblock_bank_127] -add { CLOCKREGION_X<n>Y<m>:CLOCKREGION_X<n>Y<m> }
-# set_property LOC GTF_COMMON_X<a>Y<b>     [get_cells gtf_top_1/u_gtfwizard_raw_example_top/i_gtfwizard_raw_example_gtfmac/u_gtf_common]
-# set_property LOC GTF_CHANNEL_X<a>Y<c0>   [get_cells gtf_top_1/u_gtfwizard_raw_example_top/i_gtfwizard_raw_example_gtfmac/gen_blk_multi_ch[0].u_gtf_channel]
-# set_property LOC GTF_CHANNEL_X<a>Y<c1>   [get_cells gtf_top_1/u_gtfwizard_raw_example_top/i_gtfwizard_raw_example_gtfmac/gen_blk_multi_ch[1].u_gtf_channel]
-# set_property LOC GTF_CHANNEL_X<a>Y<c2>   [get_cells gtf_top_1/u_gtfwizard_raw_example_top/i_gtfwizard_raw_example_gtfmac/gen_blk_multi_ch[2].u_gtf_channel]
-# set_property LOC GTF_CHANNEL_X<a>Y<c3>   [get_cells gtf_top_1/u_gtfwizard_raw_example_top/i_gtfwizard_raw_example_gtfmac/gen_blk_multi_ch[3].u_gtf_channel]
+# Bank 127 -- gtf_top_1 (RAW, loopback)
+create_pblock pblock_bank_127
+resize_pblock [get_pblocks pblock_bank_127] -add {CLOCKREGION_X0Y3:CLOCKREGION_X0Y3}
+add_cells_to_pblock [get_pblocks pblock_bank_127] [get_cells gtf_top_1/gtfwizard_raw_example_top/IBUFDS_GTE4_INST]
+set_property LOC GTF_COMMON_X0Y3   [get_cells gtf_top_1/gtfwizard_raw_example_top/example_gtf_common_inst/gtf_common_inst]
+set_property LOC GTF_CHANNEL_X0Y12 [get_cells gtf_top_1/gtfwizard_raw_example_top/gen_blk_multi_ch[0].u_gtf_wiz_ip_top/inst/gtf_channel_inst/gtf_channel_inst]
+set_property LOC GTF_CHANNEL_X0Y13 [get_cells gtf_top_1/gtfwizard_raw_example_top/gen_blk_multi_ch[1].u_gtf_wiz_ip_top/inst/gtf_channel_inst/gtf_channel_inst]
+set_property LOC GTF_CHANNEL_X0Y14 [get_cells gtf_top_1/gtfwizard_raw_example_top/gen_blk_multi_ch[2].u_gtf_wiz_ip_top/inst/gtf_channel_inst/gtf_channel_inst]
+set_property LOC GTF_CHANNEL_X0Y15 [get_cells gtf_top_1/gtfwizard_raw_example_top/gen_blk_multi_ch[3].u_gtf_wiz_ip_top/inst/gtf_channel_inst/gtf_channel_inst]
